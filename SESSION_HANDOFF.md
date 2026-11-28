@@ -117,3 +117,46 @@ Tell the new session: *"Read `SENTINEL_V2_CONTEXT.md` and `SESSION_HANDOFF.md` i
 first."* Those two (plus `PROJECT_STATUS_REPORT.md` for v1 internals) reconstruct everything
 discussed here. The guiding thesis to preserve: **transparency + stage-order reasoning +
 calibrated forecasting on open data** — favour the interpretable option when in doubt.
+
+What git carries vs. what it doesn't
+Travels via git (already pushed): all code, all 3 .md docs, and the trained models (sentinel_deploy.pt, stage_classifier_lgbm.pkl) — so the app runs.
+
+Does NOT travel (gitignored — rebuild/copy manually):
+
+backend/venv/ → recreate
+node_modules/ → npm install
+backend/data/raw/*.csv (the big CIC-IDS datasets) → copy by hand (USB/cloud); they're hundreds of MB and not in git
+.env, logs, caches
+
+On the other laptop
+1. Install prerequisites: Git, Python 3.12, Node.js 18+.
+
+2. Clone and switch to your branch:
+cd C:\Users\<you>\Desktop
+git clone https://github.com/alphaaa10/Introspect-AI.git
+cd Introspect-AI
+git checkout batching-work
+(It's HTTPS, so GitHub will ask you to sign in — use your GitHub account or a Personal Access Token.)
+
+3. Rebuild the Python env:
+cd backend
+py -3.12 -m venv venv
+venv\Scripts\pip install -r requirements.txt
+
+4. Rebuild the frontend deps:
+cd ..
+npm install
+
+5. Run it (two terminals, as before):
+cd backend
+venv\Scripts\python -m app.main      # backend :8000
+npm run dev                          # frontend :5173
+The backend starts fine with the checkpoints that came through git. You only need to copy the backend/data/raw/ CSVs if you want to train or run the big demo files — for a normal upload demo, the small backend/data/samples/mock_cicids.csv is in git.
+
+Keeping the two laptops in sync afterward
+On the laptop you just worked on (this one): you're already pushed, nothing to do.
+Going forward, the loop is:
+Before you start on either machine: git pull
+After you finish: git add -A && git commit -m "..." && git push
+If you make commits on both before syncing, git pull may ask you to merge — just resolve and push.
+One caveat: your data/raw datasets live outside git by design (too big). If the other laptop needs them, copy that folder over once manually — after that, code and models stay in sync through git automatically.
